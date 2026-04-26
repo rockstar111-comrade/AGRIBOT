@@ -2,20 +2,35 @@ import fs from "node:fs";
 import OpenAI, { toFile } from "openai";
 import { Buffer } from "node:buffer";
 
-export const openai = new OpenAI({
-  apiKey: process.env.AI_INTEGRATIONS_OPENAI_API_KEY,
-  baseURL: process.env.AI_INTEGRATIONS_OPENAI_BASE_URL,
-});
+let openaiInstance: OpenAI | null = null;
 
-/**
- * Generate an image and return as Buffer.
- * Uses gpt-image-1 model via Replit AI Integrations.
- */
+function getOpenAI(): OpenAI {
+  if (!openaiInstance) {
+    const apiKey = process.env.AI_INTEGRATIONS_OPENAI_API_KEY;
+    if (!apiKey) {
+      throw new Error(
+        "Missing API key: Please set the AI_INTEGRATIONS_OPENAI_API_KEY environment variable"
+      );
+    }
+    openaiInstance = new OpenAI({
+      apiKey,
+      baseURL: process.env.AI_INTEGRATIONS_OPENAI_BASE_URL,
+    });
+  }
+  return openaiInstance;
+}
+
+export const openai = {
+  get images() {
+    return getOpenAI().images;
+  },
+};
+
 export async function generateImageBuffer(
   prompt: string,
   size: "1024x1024" | "512x512" | "256x256" = "1024x1024"
 ): Promise<Buffer> {
-  const response = await openai.images.generate({
+  const response = await getOpenAI().images.generate({
     model: "gpt-image-1",
     prompt,
     size,
@@ -41,7 +56,7 @@ export async function editImages(
     )
   );
 
-  const response = await openai.images.edit({
+  const response = await getOpenAI().images.edit({
     model: "gpt-image-1",
     image: images,
     prompt,

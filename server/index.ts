@@ -102,7 +102,7 @@
 // })();
 
 
-import { registerImageRoutes } from "./replit_integrations/image/routes";
+import { registerImageRoutes } from "./integrations/image/routes";
 /* ================= DNS FIX (WINDOWS + SUPABASE) ================= */
 //index.ts
 import dns from "dns";
